@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "mortgage-calc"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "typer[all]>=0.12",
+    "rich>=13",
+    "matplotlib>=3.8",
+]
+
+[project.scripts]
+mortgage = "mortgage_calc.cli:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
