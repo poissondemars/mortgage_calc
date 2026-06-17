@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: mortgage-calc
+Version: 0.1.0
+Requires-Python: >=3.9
+Requires-Dist: typer[all]>=0.12
+Requires-Dist: rich>=13
+Requires-Dist: matplotlib>=3.8
