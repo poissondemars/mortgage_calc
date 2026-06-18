@@ -50,6 +50,7 @@ Options:
 | `--schedule` | `-s` | off | Print full amortization schedule |
 | `--chart` | `-c` | off | Show amortization chart |
 | `--canadian` | | off | Use Canadian semi-annual compounding (Bank Act) |
+| `--csv` | | | Write amortization schedule to a CSV file |
 
 Full amortization schedule (`-s`):
 
@@ -65,6 +66,14 @@ mortgage payment -p 400000 -r 6.5 -y 30 --schedule
       2   $2,528.27     $363.56   $2,164.71   $399,274.83
     ...
 ```
+
+Export to CSV (`--csv`):
+
+```
+mortgage payment -p 400000 -r 6.5 -y 30 --csv schedule.csv
+```
+
+Writes `month,payment,principal,interest,balance` rows with bare numeric values (no `$` formatting) so the file opens cleanly in Excel or any spreadsheet tool. Can be combined with `--schedule` and `--chart`.
 
 ---
 
