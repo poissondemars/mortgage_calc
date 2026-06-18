@@ -1,3 +1,4 @@
+import csv
 import typer
 from rich.console import Console
 from rich.table import Table
@@ -34,6 +35,7 @@ def payment(
     schedule: bool = typer.Option(False, "--schedule", "-s", help="Print full amortization schedule"),
     chart: bool = typer.Option(False, "--chart", "-c", help="Show amortization chart"),
     canadian: bool = typer.Option(False, "--canadian", help="Use Canadian semi-annual compounding (Bank Act standard)"),
+    csv_file: str = typer.Option("", "--csv", help="Write amortization schedule to a CSV file"),
 ):
     """Calculate monthly payment and loan summary."""
     loan = _make_loan(principal, rate, years, extra, canadian)
@@ -51,8 +53,10 @@ def payment(
     console.print(f"  Total Interest:     [red]${interest:>12,.2f}[/red]")
     console.print(f"  Total Cost:         [red]${cost:>12,.2f}[/red]")
 
-    if schedule:
+    if schedule or csv_file:
         rows = amortization_schedule(loan)
+
+    if schedule:
         table = Table(title="Amortization Schedule", box=box.SIMPLE)
         table.add_column("Month", justify="right")
         table.add_column("Payment", justify="right")
@@ -68,6 +72,14 @@ def payment(
                 f"${row.balance:,.2f}",
             )
         console.print(table)
+
+    if csv_file:
+        with open(csv_file, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["month", "payment", "principal", "interest", "balance"])
+            for row in rows:
+                writer.writerow([row.month, round(row.payment, 2), round(row.principal, 2), round(row.interest, 2), round(row.balance, 2)])
+        console.print(f"  Schedule saved to [green]{csv_file}[/green]")
 
     if chart:
         from mortgage_calc.charts import plot_amortization
