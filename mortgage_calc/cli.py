@@ -72,5 +72,82 @@ def payment(
         plot_amortization(loan)
 
 
+@app.command()
+def extra(
+    principal: float = typer.Option(..., "--principal", "-p"),
+    rate: float = typer.Option(..., "--rate", "-r"),
+    years: int = typer.Option(30, "--years", "-y"),
+    amount: float = typer.Option(..., "--amount", "-a", help="Extra monthly payment to analyze"),
+):
+    """Show how extra monthly payments affect payoff time and total interest."""
+    from mortgage_calc.analysis import extra_payment_analysis
+    loan = _make_loan(principal, rate, years)
+    result = extra_payment_analysis(loan, extra=amount)
+
+    years_saved = result.months_saved // 12
+    months_saved = result.months_saved % 12
+    payoff_years = result.payoff_months_with_extra // 12
+    payoff_months = result.payoff_months_with_extra % 12
+
+    console.print(f"\n[bold cyan]Extra Payment Analysis (${amount:,.0f}/month extra)[/bold cyan]")
+    console.print(f"  Paid off in:        [green]{payoff_years}yr {payoff_months}mo[/green]")
+    console.print(f"  Time saved:         [bold green]{years_saved}yr {months_saved}mo[/bold green]")
+    console.print(f"  Interest saved:     [bold green]${result.interest_saved:>12,.2f}[/bold green]")
+
+
+@app.command()
+def refinance(
+    balance: float = typer.Option(..., "--balance", "-b", help="Remaining loan balance"),
+    current_rate: float = typer.Option(..., "--current-rate", help="Current annual rate as percent"),
+    new_rate: float = typer.Option(..., "--new-rate", help="New annual rate as percent"),
+    years: int = typer.Option(30, "--years", "-y", help="New loan term in years"),
+    closing: float = typer.Option(5000.0, "--closing", help="Closing costs in dollars"),
+):
+    """Analyze whether refinancing makes sense."""
+    from mortgage_calc.analysis import refinance_analysis
+    current_loan = _make_loan(balance, current_rate, years)
+    result = refinance_analysis(
+        current_loan=current_loan,
+        remaining_balance=balance,
+        new_rate=new_rate / 100,
+        new_term_years=years,
+        closing_costs=closing,
+    )
+
+    console.print(f"\n[bold cyan]Refinance Analysis[/bold cyan]")
+    if result.monthly_savings > 0:
+        be_years = result.break_even_months // 12
+        be_months = result.break_even_months % 12
+        console.print(f"  Monthly savings:    [bold green]${result.monthly_savings:>12,.2f}[/bold green]")
+        console.print(f"  Break-even point:   [green]{be_years}yr {be_months}mo[/green]")
+        console.print(f"  Lifetime savings:   [bold green]${result.lifetime_interest_savings:>12,.2f}[/bold green]")
+    else:
+        console.print(f"  [red]Refinancing at {new_rate}% costs more than your current {current_rate}% rate.[/red]")
+        console.print(f"  Monthly change:     [red]${result.monthly_savings:>12,.2f}[/red]")
+
+
+@app.command()
+def afford(
+    income: float = typer.Option(..., "--income", "-i", help="Gross monthly income"),
+    rate: float = typer.Option(..., "--rate", "-r", help="Expected annual rate as percent"),
+    years: int = typer.Option(30, "--years", "-y"),
+    down: float = typer.Option(0.0, "--down", "-d", help="Down payment in dollars"),
+    dti: float = typer.Option(0.28, "--dti", help="Front-end DTI limit (default 0.28)"),
+):
+    """Calculate maximum affordable home price given income."""
+    from mortgage_calc.analysis import affordability_analysis
+    result = affordability_analysis(
+        gross_monthly_income=income,
+        annual_rate=rate / 100,
+        term_years=years,
+        down_payment=down,
+        dti_limit=dti,
+    )
+    console.print(f"\n[bold cyan]Affordability Analysis[/bold cyan]")
+    console.print(f"  Max monthly payment: [green]${result.monthly_payment:>11,.2f}[/green]")
+    console.print(f"  Max loan amount:     [green]${result.max_loan:>11,.2f}[/green]")
+    console.print(f"  Max home price:      [bold green]${result.max_home_price:>11,.2f}[/bold green]  (includes ${down:,.0f} down)")
+
+
 if __name__ == "__main__":
     app()
