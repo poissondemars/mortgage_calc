@@ -20,8 +20,9 @@ def _make_loan(
     rate: float,
     years: int,
     extra: float = 0.0,
+    canadian: bool = False,
 ) -> Loan:
-    return Loan(principal=principal, annual_rate=rate / 100, term_years=years, extra_monthly=extra)
+    return Loan(principal=principal, annual_rate=rate / 100, term_years=years, extra_monthly=extra, canadian=canadian)
 
 
 @app.command()
@@ -32,9 +33,10 @@ def payment(
     extra: float = typer.Option(0.0, "--extra", "-e", help="Extra monthly principal payment"),
     schedule: bool = typer.Option(False, "--schedule", "-s", help="Print full amortization schedule"),
     chart: bool = typer.Option(False, "--chart", "-c", help="Show amortization chart"),
+    canadian: bool = typer.Option(False, "--canadian", help="Use Canadian semi-annual compounding (Bank Act standard)"),
 ):
     """Calculate monthly payment and loan summary."""
-    loan = _make_loan(principal, rate, years, extra)
+    loan = _make_loan(principal, rate, years, extra, canadian)
     pmt = monthly_payment(loan)
     interest = total_interest(loan)
     cost = total_cost(loan)
@@ -78,10 +80,11 @@ def extra(
     rate: float = typer.Option(..., "--rate", "-r"),
     years: int = typer.Option(30, "--years", "-y"),
     amount: float = typer.Option(..., "--amount", "-a", help="Extra monthly payment to analyze"),
+    canadian: bool = typer.Option(False, "--canadian", help="Use Canadian semi-annual compounding (Bank Act standard)"),
 ):
     """Show how extra monthly payments affect payoff time and total interest."""
     from mortgage_calc.analysis import extra_payment_analysis
-    loan = _make_loan(principal, rate, years)
+    loan = _make_loan(principal, rate, years, canadian=canadian)
     result = extra_payment_analysis(loan, extra=amount)
 
     years_saved = result.months_saved // 12
@@ -102,10 +105,11 @@ def refinance(
     new_rate: float = typer.Option(..., "--new-rate", help="New annual rate as percent"),
     years: int = typer.Option(30, "--years", "-y", help="New loan term in years"),
     closing: float = typer.Option(5000.0, "--closing", help="Closing costs in dollars"),
+    canadian: bool = typer.Option(False, "--canadian", help="Use Canadian semi-annual compounding (Bank Act standard)"),
 ):
     """Analyze whether refinancing makes sense."""
     from mortgage_calc.analysis import refinance_analysis
-    current_loan = _make_loan(balance, current_rate, years)
+    current_loan = _make_loan(balance, current_rate, years, canadian=canadian)
     result = refinance_analysis(
         current_loan=current_loan,
         remaining_balance=balance,
@@ -133,6 +137,7 @@ def afford(
     years: int = typer.Option(30, "--years", "-y"),
     down: float = typer.Option(0.0, "--down", "-d", help="Down payment in dollars"),
     dti: float = typer.Option(0.28, "--dti", help="Front-end DTI limit (default 0.28)"),
+    canadian: bool = typer.Option(False, "--canadian", help="Use Canadian semi-annual compounding (Bank Act standard)"),
 ):
     """Calculate maximum affordable home price given income."""
     from mortgage_calc.analysis import affordability_analysis
@@ -142,6 +147,7 @@ def afford(
         term_years=years,
         down_payment=down,
         dti_limit=dti,
+        canadian=canadian,
     )
     console.print(f"\n[bold cyan]Affordability Analysis[/bold cyan]")
     console.print(f"  Max monthly payment: [green]${result.monthly_payment:>11,.2f}[/green]")

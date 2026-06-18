@@ -32,6 +32,7 @@ def extra_payment_analysis(loan: Loan, extra: float) -> ExtraPaymentResult:
         annual_rate=loan.annual_rate,
         term_years=loan.term_years,
         extra_monthly=extra,
+        canadian=loan.canadian,
     )
     base_months = len(amortization_schedule(base))
     extra_months = len(amortization_schedule(with_extra))
@@ -55,6 +56,7 @@ def refinance_analysis(
         principal=remaining_balance,
         annual_rate=new_rate,
         term_years=new_term_years,
+        canadian=current_loan.canadian,
     )
     new_payment = monthly_payment(new_loan)
     monthly_savings = current_payment - new_payment
@@ -65,7 +67,7 @@ def refinance_analysis(
         break_even = int(closing_costs / monthly_savings) + 1
 
     current_remaining_interest = total_interest(
-        Loan(remaining_balance, current_loan.annual_rate, current_loan.term_years)
+        Loan(remaining_balance, current_loan.annual_rate, current_loan.term_years, canadian=current_loan.canadian)
     )
     new_total_interest = total_interest(new_loan)
 
@@ -84,6 +86,7 @@ def affordability_analysis(
     term_years: int,
     down_payment: float,
     dti_limit: float = 0.28,     # front-end DTI ratio (housing costs / gross income)
+    canadian: bool = False,
 ) -> AffordabilityResult:
     """
     Calculate the maximum home price given income and a DTI limit.
@@ -95,7 +98,7 @@ def affordability_analysis(
 
     for _ in range(64):  # converge in ~64 bisection steps
         mid = (lo + hi) / 2
-        trial_loan = Loan(principal=mid, annual_rate=annual_rate, term_years=term_years)
+        trial_loan = Loan(principal=mid, annual_rate=annual_rate, term_years=term_years, canadian=canadian)
         if monthly_payment(trial_loan) < max_payment:
             lo = mid
         else:

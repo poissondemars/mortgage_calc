@@ -42,3 +42,15 @@ def test_extra_payments_shorten_term():
 def test_total_interest_positive():
     loan = Loan(principal=300_000, annual_rate=0.06, term_years=30)
     assert total_interest(loan) > 0
+
+
+def test_monthly_payment_canadian():
+    # $1M at 4.7% for 25 years with Canadian semi-annual compounding → ~$5,646.46
+    loan = Loan(principal=1_000_000, annual_rate=0.047, term_years=25, canadian=True)
+    assert monthly_payment(loan) == pytest.approx(5646.46, abs=0.01)
+
+
+def test_canadian_payment_lower_than_us():
+    us_loan = Loan(principal=1_000_000, annual_rate=0.047, term_years=25)
+    ca_loan = Loan(principal=1_000_000, annual_rate=0.047, term_years=25, canadian=True)
+    assert monthly_payment(ca_loan) < monthly_payment(us_loan)

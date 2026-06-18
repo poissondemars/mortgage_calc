@@ -2,6 +2,8 @@
 
 A command-line mortgage calculator with amortization schedules, extra payment analysis, refinance break-even, and affordability estimates.
 
+Supports both US (monthly compounding) and Canadian (semi-annual compounding per the Bank Act) interest conventions. At the same nominal rate, Canadian compounding produces a slightly lower effective monthly rate and therefore a lower payment — most calculators get this wrong.
+
 ## Requirements
 
 - Python 3.9+
@@ -47,6 +49,7 @@ Options:
 | `--extra` | `-e` | `0` | Extra monthly principal payment |
 | `--schedule` | `-s` | off | Print full amortization schedule |
 | `--chart` | `-c` | off | Show amortization chart |
+| `--canadian` | | off | Use Canadian semi-annual compounding (Bank Act) |
 
 Full amortization schedule (`-s`):
 
@@ -86,6 +89,7 @@ Options:
 | `--rate` | `-r` | required | Annual interest rate as a percent |
 | `--years` | `-y` | `30` | Loan term in years |
 | `--amount` | `-a` | required | Extra monthly payment to analyze |
+| `--canadian` | | off | Use Canadian semi-annual compounding (Bank Act) |
 
 ---
 
@@ -111,6 +115,7 @@ Options:
 | `--new-rate` | required | New annual rate as a percent |
 | `--years` / `-y` | `30` | New loan term in years |
 | `--closing` | `5000` | Closing costs in dollars |
+| `--canadian` | off | Use Canadian semi-annual compounding (Bank Act) |
 
 ---
 
@@ -136,6 +141,7 @@ Options:
 | `--years` | `-y` | `30` | Loan term in years |
 | `--down` | `-d` | `0` | Down payment in dollars |
 | `--dti` | | `0.28` | Front-end debt-to-income limit |
+| `--canadian` | | off | Use Canadian semi-annual compounding (Bank Act) |
 
 ## Running tests
 
