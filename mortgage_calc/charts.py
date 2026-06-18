@@ -1,10 +1,11 @@
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
+from typing import Optional
 from mortgage_calc.loan import Loan
 from mortgage_calc.calculator import amortization_schedule
 
 
-def plot_amortization(loan: Loan, output_path: str | None = None) -> None:
+def plot_amortization(loan: Loan, output_path: Optional[str] = None) -> None:
     """
     Stacked area chart showing cumulative principal paid vs. cumulative
     interest paid over the life of the loan.
@@ -45,7 +46,7 @@ def plot_amortization(loan: Loan, output_path: str | None = None) -> None:
     plt.close(fig)
 
 
-def plot_payment_breakdown(loan: Loan, output_path: str | None = None) -> None:
+def plot_payment_breakdown(loan: Loan, output_path: Optional[str] = None) -> None:
     """
     Pie chart showing total principal vs. total interest over loan lifetime.
     """
