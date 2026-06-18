@@ -36,6 +36,7 @@ def payment(
     chart: bool = typer.Option(False, "--chart", "-c", help="Show amortization chart"),
     canadian: bool = typer.Option(False, "--canadian", help="Use Canadian semi-annual compounding (Bank Act standard)"),
     csv_file: str = typer.Option("", "--csv", help="Write amortization schedule to a CSV file"),
+    contract_term: int = typer.Option(0, "--contract-term", "-t", help="Contract duration in years (Canadian renewal); limits CSV output to this period"),
 ):
     """Calculate monthly payment and loan summary."""
     loan = _make_loan(principal, rate, years, extra, canadian)
@@ -46,15 +47,27 @@ def payment(
     console.print(f"\n[bold cyan]Loan Summary[/bold cyan]")
     console.print(f"  Principal:          [green]${principal:>12,.2f}[/green]")
     console.print(f"  Annual Rate:        [green]{rate:>11.2f}%[/green]")
-    console.print(f"  Term:               [green]{years:>9} years[/green]")
+    console.print(f"  Amortization:       [green]{years:>9} years[/green]")
+    if contract_term:
+        console.print(f"  Contract term:      [green]{contract_term:>9} years[/green]")
     if extra:
         console.print(f"  Extra/month:        [yellow]${extra:>12,.2f}[/yellow]")
     console.print(f"\n  Monthly Payment:    [bold green]${pmt:>12,.2f}[/bold green]")
     console.print(f"  Total Interest:     [red]${interest:>12,.2f}[/red]")
     console.print(f"  Total Cost:         [red]${cost:>12,.2f}[/red]")
 
-    if schedule or csv_file:
+    if schedule or csv_file or contract_term:
         rows = amortization_schedule(loan)
+
+    if contract_term:
+        term_rows = rows[:contract_term * 12]
+        term_principal = sum(r.principal for r in term_rows)
+        term_interest = sum(r.interest for r in term_rows)
+        balance_at_renewal = term_rows[-1].balance
+        console.print(f"\n[bold cyan]{contract_term}-Year Contract Summary[/bold cyan]")
+        console.print(f"  Principal paid:     [green]${term_principal:>12,.2f}[/green]")
+        console.print(f"  Interest paid:      [red]${term_interest:>12,.2f}[/red]")
+        console.print(f"  Balance at renewal: [bold yellow]${balance_at_renewal:>12,.2f}[/bold yellow]")
 
     if schedule:
         table = Table(title="Amortization Schedule", box=box.SIMPLE)
@@ -74,10 +87,11 @@ def payment(
         console.print(table)
 
     if csv_file:
+        csv_rows = rows[:contract_term * 12] if contract_term else rows
         with open(csv_file, "w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["month", "payment", "principal", "interest", "balance"])
-            for row in rows:
+            for row in csv_rows:
                 writer.writerow([row.month, round(row.payment, 2), round(row.principal, 2), round(row.interest, 2), round(row.balance, 2)])
         console.print(f"  Schedule saved to [green]{csv_file}[/green]")
 

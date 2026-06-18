@@ -45,11 +45,12 @@ Options:
 |------|-------|---------|-------------|
 | `--principal` | `-p` | required | Loan amount in dollars |
 | `--rate` | `-r` | required | Annual interest rate as a percent (e.g. `6.5`) |
-| `--years` | `-y` | `30` | Loan term in years |
+| `--years` | `-y` | `30` | Amortization period in years |
 | `--extra` | `-e` | `0` | Extra monthly principal payment |
 | `--schedule` | `-s` | off | Print full amortization schedule |
 | `--chart` | `-c` | off | Show amortization chart |
 | `--canadian` | | off | Use Canadian semi-annual compounding (Bank Act) |
+| `--contract-term` | `-t` | | Contract duration in years; shows renewal summary and limits CSV to this period |
 | `--csv` | | | Write amortization schedule to a CSV file |
 
 Full amortization schedule (`-s`):
@@ -67,6 +68,37 @@ mortgage payment -p 400000 -r 6.5 -y 30 --schedule
     ...
 ```
 
+Canadian contract term (`--contract-term`):
+
+Canadian mortgages have a short contract term (typically 3 or 5 years) after which the rate is renegotiated. `--contract-term` prints a renewal summary showing how much principal and interest you paid during the term and what balance remains — which you can feed directly into `refinance` to model the renewal.
+
+```
+mortgage payment --principal 884000 --rate 4.7 --years 25 --canadian --contract-term 5
+```
+
+```
+Loan Summary
+  Principal:          $  884,000.00
+  Annual Rate:               4.70%
+  Amortization:              25 years
+  Contract term:              5 years
+
+  Monthly Payment:    $    4,991.47
+  Total Interest:     $  613,440.18
+  Total Cost:         $1,497,441.00
+
+5-Year Contract Summary
+  Principal paid:     $  105,332.27
+  Interest paid:      $  194,155.80
+  Balance at renewal: $  778,667.76
+```
+
+Then model the renewal at a new rate:
+
+```
+mortgage refinance --balance 778667.76 --current-rate 4.7 --new-rate 5.2 --years 20 --canadian
+```
+
 Export to CSV (`--csv`):
 
 ```
@@ -74,6 +106,12 @@ mortgage payment -p 400000 -r 6.5 -y 30 --csv schedule.csv
 ```
 
 Writes `month,payment,principal,interest,balance` rows with bare numeric values (no `$` formatting) so the file opens cleanly in Excel or any spreadsheet tool. Can be combined with `--schedule` and `--chart`.
+
+When `--contract-term` is also set, only rows within that period are written to the CSV:
+
+```
+mortgage payment --principal 884000 --rate 4.7 --years 25 --canadian --contract-term 5 --csv term.csv
+```
 
 ---
 
