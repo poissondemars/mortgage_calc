@@ -32,7 +32,7 @@ mortgage payment --principal 400000 --rate 6.5 --years 30
 Loan Summary
   Principal:          $  400,000.00
   Annual Rate:               6.50%
-  Term:                      30 years
+  Amortization:              30 years
 
   Monthly Payment:    $    2,528.27
   Total Interest:     $  510,178.10
@@ -48,7 +48,7 @@ Options:
 | `--years` | `-y` | `30` | Amortization period in years |
 | `--extra` | `-e` | `0` | Extra monthly principal payment |
 | `--schedule` | `-s` | off | Print full amortization schedule |
-| `--chart` | `-c` | off | Show amortization chart |
+| `--chart` | `-c` | off | Save amortization chart to `output/amortization.png` |
 | `--canadian` | | off | Use Canadian semi-annual compounding (Bank Act) |
 | `--contract-term` | `-t` | | Contract duration in years; shows renewal summary and limits CSV to this period |
 | `--csv` | | | Write amortization schedule to a CSV file |
@@ -106,6 +106,8 @@ mortgage payment -p 400000 -r 6.5 -y 30 --csv schedule.csv
 ```
 
 Writes `month,payment,principal,interest,balance` rows with bare numeric values (no `$` formatting) so the file opens cleanly in Excel or any spreadsheet tool. Can be combined with `--schedule` and `--chart`.
+
+All output files (CSV and chart) are saved to the `output/` directory, which is created automatically and excluded from version control.
 
 When `--contract-term` is also set, only rows within that period are written to the CSV:
 
