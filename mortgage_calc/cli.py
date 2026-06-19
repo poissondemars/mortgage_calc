@@ -1,8 +1,11 @@
 import csv
+from pathlib import Path
 import typer
 from rich.console import Console
 from rich.table import Table
 from rich import box
+
+OUTPUT_DIR = Path("output")
 
 from mortgage_calc.loan import Loan
 from mortgage_calc.calculator import monthly_payment, amortization_schedule, total_interest, total_cost
@@ -88,16 +91,21 @@ def payment(
 
     if csv_file:
         csv_rows = rows[:contract_term * 12] if contract_term else rows
-        with open(csv_file, "w", newline="") as f:
+        OUTPUT_DIR.mkdir(exist_ok=True)
+        dest = OUTPUT_DIR / Path(csv_file).name
+        with open(dest, "w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["month", "payment", "principal", "interest", "balance"])
             for row in csv_rows:
                 writer.writerow([row.month, round(row.payment, 2), round(row.principal, 2), round(row.interest, 2), round(row.balance, 2)])
-        console.print(f"  Schedule saved to [green]{csv_file}[/green]")
+        console.print(f"  Schedule saved to [green]{dest}[/green]")
 
     if chart:
         from mortgage_calc.charts import plot_amortization
-        plot_amortization(loan)
+        OUTPUT_DIR.mkdir(exist_ok=True)
+        dest = OUTPUT_DIR / "amortization.png"
+        plot_amortization(loan, output_path=str(dest))
+        console.print(f"  Chart saved to [green]{dest}[/green]")
 
 
 @app.command()
